@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>漢字ジグソーパズル</title>
+<style>
+body{font-family:sans-serif;text-align:center}
+#puzzle{display:grid;gap:1px;justify-content:center;margin:20px}
+.tile{border:1px solid #aaa;cursor:pointer}
+button,select{padding:8px;margin:5px}
+</style>
+</head>
+<body>
+<h2>漢字ジグソーパズル</h2>
+
+<label>レベル：</label>
+<select id="level">
+  <option value="3">かんたん（3×3）</option>
+  <option value="4">ふつう（4×4）</option>
+  <option value="5">むずかしい（5×5）</option>
+</select>
+
+<button onclick="newPuzzle()">新しい漢字</button>
+
+<div id="puzzle"></div>
+
+<script>
+const kanjiList=[
+"圧","移","営","衛","益","演","応","桜","恩","河",
+"技","護","講","査","謝","授","準","証","常","夢"
+];
+
+let first=null;
+let size=3;
+
+function makeImage(ch){
+ const canvas=document.createElement("canvas");
+ canvas.width=400;
+ canvas.height=400;
+
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="white";
+ ctx.fillRect(0,0,400,400);
+
+ ctx.fillStyle="black";
+ ctx.font="320px serif";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText(ch,200,215);
+
+ return canvas.toDataURL();
+}
+
+function newPuzzle(){
+
+ size=parseInt(document.getElementById("level").value);
+
+ const pieceSize=Math.floor(400/size);
+
+ const img=makeImage(
+   kanjiList[Math.floor(Math.random()*kanjiList.length)]
+ );
+
+ const puzzle=document.getElementById("puzzle");
+ puzzle.style.gridTemplateColumns=`repeat(${size},${pieceSize}px)`;
+ puzzle.innerHTML="";
+
+ const pieces=[];
+
+ for(let y=0;y<size;y++){
+   for(let x=0;x<size;x++){
+      pieces.push({x,y});
+   }
+ }
+
+ pieces.sort(()=>Math.random()-0.5);
+
+ pieces.forEach(piece=>{
+
+    const tile=document.createElement("div");
+    tile.className="tile";
+
+    tile.style.width=pieceSize+"px";
+    tile.style.height=pieceSize+"px";
+
+    tile.dataset.correct=(piece.y*size+piece.x);
+
+    tile.style.backgroundImage=`url(${img})`;
+    tile.style.backgroundSize="400px 400px";
+    tile.style.backgroundPosition=
+       `-${piece.x*pieceSize}px -${piece.y*pieceSize}px`;
+
+    tile.onclick=()=>{
+
+      if(!first){
+         first=tile;
+         tile.style.outline="3px solid red";
+      }
+      else{
+
+         let pos1=first.style.backgroundPosition;
+         let pos2=tile.style.backgroundPosition;
+
+         let c1=first.dataset.correct;
+         let c2=tile.dataset.correct;
+
+         first.style.backgroundPosition=pos2;
+         tile.style.backgroundPosition=pos1;
+
+         first.dataset.correct=c2;
+         tile.dataset.correct=c1;
+
+         first.style.outline="";
+         first=null;
+
+         checkComplete();
+      }
+    };
+
+    puzzle.appendChild(tile);
+ });
+}
+
+function checkComplete(){
+
+ const tiles=[...document.querySelectorAll(".tile")];
+
+ let complete=true;
+
+ tiles.forEach((tile,index)=>{
+    if(Number(tile.dataset.correct)!==index){
+       complete=false;
+    }
+ });
+
+ if(complete){
+    setTimeout(()=>alert("完成！"),100);
+ }
+}
+
+newPuzzle();
+</script>
+</body>
+</html>
